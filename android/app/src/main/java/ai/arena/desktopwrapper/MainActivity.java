@@ -337,6 +337,8 @@ public final class MainActivity extends Activity {
                 DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
                 request.setMimeType(mimeType);
                 request.addRequestHeader("User-Agent", userAgent);
+                String pageUrl = webView.getUrl();
+                if (isArenaUrl(pageUrl)) request.addRequestHeader("Referer", pageUrl);
                 String cookie = CookieManager.getInstance().getCookie(url);
                 if (cookie != null) request.addRequestHeader("Cookie", cookie);
                 request.setDescription("Downloading from Arena");
@@ -547,10 +549,9 @@ public final class MainActivity extends Activity {
             return;
         }
 
+        // Request desktop layout but keep the embedded WebView markers transparent to websites.
         String desktopUserAgent = mobileUserAgent
                 .replaceFirst("\\(Linux; Android [^)]*\\)", "(X11; Linux x86_64)")
-                .replace(" Version/4.0", "")
-                .replace("; wv", "")
                 .replace(" Mobile Safari", " Safari")
                 .replace(" Mobile", "");
         settings.setUserAgentString(desktopUserAgent);
