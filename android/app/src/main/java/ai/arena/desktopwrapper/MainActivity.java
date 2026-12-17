@@ -3,6 +3,7 @@ package ai.arena.desktopwrapper;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
@@ -68,6 +69,8 @@ public final class MainActivity extends Activity {
     private PermissionRequest pendingWebPermission;
     private boolean desktopMode;
     private String lastArenaUrl = START_URL;
+    private String lastChallengePromptKey = "";
+    private String lastSignInPromptKey = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -289,7 +292,10 @@ public final class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 progressBar.setVisibility(View.GONE);
                 errorPanel.setVisibility(View.GONE);
-                if (isArenaUrl(url)) rememberArenaUrl(url);
+                if (isArenaUrl(url)) {
+                    rememberArenaUrl(url);
+                    view.postDelayed(() -> checkForCloudflareChallenge(view, url), 700);
+                }
                 updateToolbarState();
             }
 
@@ -360,7 +366,15 @@ public final class MainActivity extends Activity {
 
     private boolean handleNavigation(Uri uri) {
         String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
-        if ("https".equals(scheme) && (isArenaHost(uri.getHost()) || isSignInHost(uri.getHost()))) return false;
+        if ("https".equals(scheme) && isArenaHost(uri.getHost())) return false;
+        if ("https".equals(scheme) && isSignInHost(uri.getHost())) {
+            promptToContinueInBrowser(
+                    "signin:" + uri.getHost(),
+                    "Continue sign-in in Chrome?",
+                    "Some sign-in providers block embedded app browsers. Open Arena in Chrome to continue. Chrome and this app keep separate sign-in sessions."
+            );
+            return true;
+        }
 
         if ("mailto".equals(scheme) || "tel".equals(scheme) || "https".equals(scheme) || "http".equals(scheme)) {
             openExternal(uri);
@@ -380,6 +394,44 @@ public final class MainActivity extends Activity {
         }
 
         return true;
+    }
+
+    private void checkForCloudflareChallenge(WebView page, String url) {
+        if (webView != page || !isArenaUrl(url) || !url.equals(page.getUrl())) return;
+
+        String title = page.getTitle() == null ? "" : page.getTitle().toLowerCase(Locale.ROOT);
+        boolean challengeDetected = title.contains("just a moment")
+                || title.contains("checking your browser")
+                || title.contains("verify you are human")
+                || title.contains("security verification")
+                || title.contains("attention required")
+                || url.contains("/cdn-cgi/challenge-platform");
+        if (!challengeDetected) return;
+
+        promptToContinueInBrowser(
+                "challenge:" + url + ":" + title,
+                "Cloudflare verification",
+                "Arena’s security check may not finish inside an embedded app browser. Open the same page in Chrome and complete the check there. This app will not bypass or solve the verification."
+        );
+    }
+
+    private void promptToContinueInBrowser(String promptKey, String title, String message) {
+        if (isFinishing() || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 && isDestroyed())) return;
+
+        if (promptKey.startsWith("challenge:")) {
+            if (promptKey.equals(lastChallengePromptKey)) return;
+            lastChallengePromptKey = promptKey;
+        } else {
+            if (promptKey.equals(lastSignInPromptKey)) return;
+            lastSignInPromptKey = promptKey;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(message)
+                .setNegativeButton("Stay here", null)
+                .setPositiveButton("Open Chrome", (dialog, which) -> openInBrowser())
+                .show();
     }
 
     private void openExternal(Uri uri) {
@@ -470,7 +522,14 @@ public final class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        if (webView != null) CookieManager.getInstance().flush();
+        super.onPause();
+    }
+
+    @Override
     protected void onDestroy() {
+        if (webView != null) CookieManager.getInstance().flush();
         if (fileChooserCallback != null) {
             fileChooserCallback.onReceiveValue(null);
             fileChooserCallback = null;
