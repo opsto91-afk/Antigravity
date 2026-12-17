@@ -1,0 +1,68 @@
+{
+  "name": "arena-desktop-shell",
+  "productName": "Arena Desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An unofficial desktop window for the Arena AI website.",
+  "author": "Arena Desktop contributors",
+  "license": "MIT",
+  "main": "src/main.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check src/main.js && node --check src/preload.js && node --check src/renderer/renderer.js",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win nsis portable",
+    "dist:linux": "electron-builder --linux AppImage deb",
+    "dist:mac": "electron-builder --mac dmg zip"
+  },
+  "devDependencies": {
+    "electron": "45.8.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "ai.arena.desktop.unofficial",
+    "productName": "Arena Desktop",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "README.md",
+      "LICENSE",
+      "package.json"
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": ["dmg", "zip"]
+    },
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": ["nsis", "portable"]
+    },
+    "nsis": {
+      "artifactName": "ArenaDesktop-Setup-${version}-${arch}.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "ArenaDesktop-Portable-${version}-${arch}.${ext}"
+    },
+    "linux": {
+      "icon": "assets/icon.png",
+      "category": "Network",
+      "executableName": "arena-desktop",
+      "target": ["AppImage", "deb"],
+      "artifactName": "ArenaDesktop-${version}-${arch}.${ext}"
+    }
+  }
+}

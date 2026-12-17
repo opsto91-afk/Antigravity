@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'">
+    <title>Arena Desktop</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="toolbar" aria-label="Arena Desktop controls">
+      <div class="brand" aria-label="Arena Desktop">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 3.25 28.75 26H3.25L16 3.25Z" fill="url(#arena-gradient)" />
+            <path d="M16 11.4 22.6 23H9.4L16 11.4Z" fill="#11131b" />
+            <defs>
+              <linearGradient id="arena-gradient" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#a78bfa" />
+                <stop offset="1" stop-color="#f472b6" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <span class="brand-name">Arena</span>
+          <span class="brand-tag">DESKTOP</span>
+        </div>
+      </div>
+
+      <div class="toolbar-divider" aria-hidden="true"></div>
+
+      <div class="browser-controls" aria-label="Page navigation">
+        <button class="icon-button" type="button" data-action="back" aria-label="Go back" title="Back (Alt+Left)" disabled>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.8 4.2 6 10l5.8 5.8M6.4 10h8.2" /></svg>
+        </button>
+        <button class="icon-button" type="button" data-action="forward" aria-label="Go forward" title="Forward (Alt+Right)" disabled>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8.2 4.2 5.8 5.8-5.8 5.8m5.4-5.8H5.4" /></svg>
+        </button>
+        <button class="icon-button" type="button" data-action="reload" aria-label="Reload Arena" title="Reload (Ctrl+R)">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 9.2a6.1 6.1 0 0 0-10.5-3L4 7.7M4 4.5v3.4h3.4M4 10.8a6.1 6.1 0 0 0 10.5 3l1.5-1.5m0 3.2v-3.4h-3.4" /></svg>
+        </button>
+      </div>
+
+      <nav class="quick-links" aria-label="Arena pages">
+        <button class="route-button" type="button" data-route="home" aria-current="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 8.7 7-5.5 7 5.5v7.1a1.2 1.2 0 0 1-1.2 1.2h-3.6v-5.2H7.8V17H4.2A1.2 1.2 0 0 1 3 15.8V8.7Z" /></svg>
+          <span>Arena</span>
+        </button>
+        <button class="route-button" type="button" data-route="agent" aria-current="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.7v2m0 10.6v2m7.3-7.3h-2M4.7 10h-2m12.5-5.2-1.4 1.4M6.2 13.8l-1.4 1.4m10.4 0-1.4-1.4m-7.6-7.6L4.8 4.8" /><circle cx="10" cy="10" r="3.2" /></svg>
+          <span>Agent</span>
+        </button>
+        <button class="route-button" type="button" data-route="leaderboard" aria-current="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16.5V10h3.2v6.5H4Zm4.4 0V6.8h3.2v9.7H8.4Zm4.4 0V3.5H16v13h-3.2Z" /></svg>
+          <span>Leaderboard</span>
+        </button>
+      </nav>
+
+      <div class="toolbar-spacer"></div>
+
+      <div id="connection-status" class="connection-status" data-status="loading" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="connection-label">Connecting</span>
+      </div>
+
+      <button class="icon-button external-button" type="button" data-action="open-browser" aria-label="Open Arena in your browser" title="Open this page in your browser">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11.5 3.5h5v5m-.3-4.7-7 7M15 10.7v4.1a1.7 1.7 0 0 1-1.7 1.7H5.2a1.7 1.7 0 0 1-1.7-1.7V6.7A1.7 1.7 0 0 1 5.2 5h4.1" /></svg>
+      </button>
+    </header>
+
+    <main class="page-area" aria-label="Arena">
+      <section id="loading-screen" class="state-screen" aria-live="polite">
+        <div class="state-card">
+          <div class="loader" aria-hidden="true"></div>
+          <p class="eyebrow">ARENA DESKTOP</p>
+          <h1>Connecting to Arena</h1>
+          <p class="state-copy">Opening the full Arena experience. It can take a moment to connect.</p>
+        </div>
+      </section>
+
+      <section id="error-screen" class="state-screen" hidden aria-live="assertive">
+        <div class="state-card">
+          <div class="error-mark" aria-hidden="true">!</div>
+          <p class="eyebrow">CONNECTION ISSUE</p>
+          <h1>Arena didn’t load</h1>
+          <p id="error-description" class="state-copy">Check your internet connection, then try again.</p>
+          <div class="state-actions">
+            <button id="retry-button" class="primary-button" type="button">Try again</button>
+            <button id="open-browser-button" class="secondary-button" type="button">Open in browser</button>
+          </div>
+          <p class="fine-print">This app connects to Arena’s website and needs an internet connection.</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="renderer.js" defer></script>
+  </body>
+</html>
